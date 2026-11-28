@@ -66,9 +66,9 @@ pub struct PtyProcess {
 use nix::pty::ptsname_r;
 
 #[cfg(target_os = "macos")]
-/// ptsname_r is a linux extension but ptsname isn't thread-safe
+/// `ptsname_r` is a linux extension but ptsname isn't thread-safe
 /// instead of using a static mutex this calls ioctl with TIOCPTYGNAME directly
-/// based on https://blog.tarq.io/ptsname-on-osx-with-rust/
+/// based on <https://blog.tarq.io/ptsname-on-osx-with-rust>/
 fn ptsname_r(fd: &PtyMaster) -> nix::Result<String> {
     use nix::libc::{TIOCPTYGNAME, ioctl};
     use std::ffi::CStr;
@@ -76,6 +76,7 @@ fn ptsname_r(fd: &PtyMaster) -> nix::Result<String> {
     // the buffer size on OSX is 128, defined by sys/ttycom.h
     let mut buf: [i8; 128] = [0; 128];
 
+    #[expect(clippy::undocumented_unsafe_blocks, reason = "TODO")]
     unsafe {
         match ioctl(fd.as_raw_fd(), TIOCPTYGNAME as u64, &mut buf) {
             0 => {
@@ -100,6 +101,7 @@ impl PtyProcess {
         // on Linux this is the libc function, on OSX this is our implementation of ptsname_r
         let slave_name = ptsname_r(&master_fd)?;
 
+        #[expect(clippy::undocumented_unsafe_blocks, reason = "TODO")]
         match unsafe { fork()? } {
             ForkResult::Child => {
                 // Avoid leaking master fd
@@ -131,7 +133,7 @@ impl PtyProcess {
                 let _ = command.exec();
                 Err(Error::Nix(nix::Error::last()))
             }
-            ForkResult::Parent { child: child_pid } => Ok(PtyProcess {
+            ForkResult::Parent { child: child_pid } => Ok(Self {
                 pty: master_fd,
                 child_pid,
                 kill_timeout: None,
