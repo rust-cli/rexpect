@@ -164,7 +164,6 @@ impl<W: Write> StreamSession<W> {
 }
 
 /// Interact with a process with read/write/signals, etc.
-#[allow(dead_code)]
 pub struct PtySession {
     process: PtyProcess,
     stream: StreamSession<File>,

@@ -54,13 +54,13 @@ impl NBReader {
     ///
     /// - `f`: file like object
     /// - `options`: see [`Options`]
-    pub fn new<R: Read + Send + 'static>(f: R, options: Options) -> NBReader {
+    pub fn new<R: Read + Send + 'static>(f: R, options: Options) -> Self {
         let (tx, rx) = channel();
 
         // spawn a thread which reads one char and sends it to tx
         thread::spawn(move || -> Result<(), Error> {
             let mut reader = BufReader::new(f);
-            let mut byte = [0u8];
+            let mut byte = [0_u8];
             let mut in_escape_code = false;
 
             loop {
@@ -94,7 +94,7 @@ impl NBReader {
         });
         // allocate string with a initial capacity of 1024, so when appending chars
         // we don't need to reallocate memory often
-        NBReader {
+        Self {
             reader: rx,
             buffer: String::with_capacity(1024),
             eof: false,
@@ -230,19 +230,19 @@ pub enum ReadUntil {
     ///
     /// Returns all bytes in second String, first is left empty
     EOF,
-    Any(Vec<ReadUntil>),
+    Any(Vec<Self>),
 }
 
 impl fmt::Display for ReadUntil {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ReadUntil::String(s) if s == "\n" => write!(f, "\\n (newline)"),
-            ReadUntil::String(s) if s == "\r" => write!(f, "\\r (carriage return)"),
-            ReadUntil::String(s) => write!(f, "\"{s}\""),
-            ReadUntil::Regex(r) => write!(f, "Regex: \"{r}\""),
-            ReadUntil::NBytes(n) => write!(f, "reading {n} bytes"),
-            ReadUntil::EOF => write!(f, "EOF (End of File)"),
-            ReadUntil::Any(v) => {
+            Self::String(s) if s == "\n" => write!(f, "\\n (newline)"),
+            Self::String(s) if s == "\r" => write!(f, "\\r (carriage return)"),
+            Self::String(s) => write!(f, "\"{s}\""),
+            Self::Regex(r) => write!(f, "Regex: \"{r}\""),
+            Self::NBytes(n) => write!(f, "reading {n} bytes"),
+            Self::EOF => write!(f, "EOF (End of File)"),
+            Self::Any(v) => {
                 for (i, r) in v.iter().enumerate() {
                     if i != 0 {
                         write!(f, ", ")?;
@@ -310,7 +310,7 @@ enum PipeError {
 }
 
 #[derive(Debug)]
-#[allow(clippy::upper_case_acronyms)]
+#[expect(clippy::upper_case_acronyms, reason = "compatibility")]
 enum PipedChar {
     Char(u8),
     EOF,

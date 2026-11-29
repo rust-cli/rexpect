@@ -13,7 +13,7 @@ pub enum Error {
     #[error("PipeError")]
     BrokenPipe,
 
-    #[error("Timeout Error: Expected {:?} but got {:?} (after waiting {} ms)", .expected, .got, (.timeout.as_secs() * 1000) as u32 + .timeout.subsec_millis())]
+    #[error("Timeout Error: Expected {:?} but got {:?} (after waiting {} ms)", .expected, .got, (.timeout.as_secs() * 1000) + .timeout.subsec_millis() as u64)]
     Timeout {
         expected: String,
         got: String,
