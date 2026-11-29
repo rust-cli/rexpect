@@ -7,10 +7,10 @@
 //!
 //! It's main components (depending on your need you can use either of those)
 //!
-//! - [session](session/index.html): automate stuff in Rust
-//! - [reader](reader/index.html): a non-blocking reader with buffering, matching on
+//! - [session]: automate stuff in Rust
+//! - [reader]: a non-blocking reader with buffering, matching on
 //!   strings/regex/...
-//! - [process](process/index.html): spawn a process in a pty
+//! - [process]: spawn a process in a pty
 //!
 //! # Basic example
 //!
